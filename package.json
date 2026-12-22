@@ -1,0 +1,26 @@
+{
+  "name": "portfolio-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Static project portfolio site generated from Markdown manuscripts (Astro 5, zero client JS).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:content": "node scripts/check-content.mjs",
+    "check:build": "node scripts/check-build.mjs",
+    "test:unit": "node --test \"test/**/*.test.mjs\"",
+    "verify": "npm run check:content && npm run check:content -- --self-test && npm run test:unit && npm run build && npm run check:build",
+    "test": "npm run verify"
+  },
+  "dependencies": {
+    "astro": "5.18.2"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

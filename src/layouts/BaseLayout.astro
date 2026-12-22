@@ -1,0 +1,94 @@
+---
+// 공통 틀: <head>(메타·OG·canonical·JSON-LD) + 헤더 + 푸터. 클라이언트 JS 없음.
+import '../styles/global.css';
+import { SITE, absoluteUrl, internalPath } from '../../site.config.mjs';
+import { jsonForScript } from '../lib/projects.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  /** base 기준 경로. canonical·og:url에 쓴다 (예: '' 홈, 'projects/x/') */
+  path: string;
+  jsonLd?: object | object[];
+  /** 404처럼 색인하지 않을 페이지만 true */
+  noindex?: boolean;
+  updatedAt?: string | null;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, path, jsonLd, noindex = false, updatedAt = null, ogType = 'website' } = Astro.props;
+const canonical = absoluteUrl(path);
+const ogImage = SITE.ogImage ? absoluteUrl(SITE.ogImage) : null;
+const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const home = internalPath('');
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="author" content={SITE.displayName} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10141c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={internalPath('favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={internalPath('sitemap.xml')} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`${SITE.displayName} 프로젝트 포트폴리오`} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ldList.map((ld) => <script type="application/ld+json" set:html={jsonForScript(ld)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header class="site-header">
+      <div class="site-container header-inner">
+        <a class="brand-link" href={home}>
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect width="24" height="24" rx="5" fill="var(--accent)"></rect>
+            <rect x="5" y="6" width="14" height="3" rx="1" fill="var(--accent-ink)"></rect>
+            <rect x="5" y="12" width="3" height="2.5" rx="0.5" fill="var(--accent-ink)"></rect>
+            <rect x="10" y="12" width="9" height="2.5" rx="0.5" fill="var(--accent-ink)" opacity="0.85"></rect>
+            <rect x="5" y="16.5" width="3" height="2.5" rx="0.5" fill="var(--accent-ink)"></rect>
+            <rect x="10" y="16.5" width="7" height="2.5" rx="0.5" fill="var(--accent-ink)" opacity="0.85"></rect>
+          </svg>
+          <span>{SITE.displayName}</span>
+        </a>
+        <nav class="site-nav" aria-label="주요 메뉴">
+          <a href={`${home}#launched`}>출시</a>
+          <a href={`${home}#in-development`}>개발 중</a>
+          <a href={`${home}#faq`}>FAQ</a>
+          <a href={SITE.githubUrl} target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-container footer-inner">
+        <div class="footer-links">
+          <a href={SITE.githubUrl} target="_blank" rel="noopener">GitHub 프로필</a>
+          <a href={SITE.policiesUrl} target="_blank" rel="noopener">개인정보처리방침 모음</a>
+        </div>
+        {updatedAt && <span class="mono">최종 갱신 {updatedAt}</span>}
+      </div>
+    </footer>
+  </body>
+</html>

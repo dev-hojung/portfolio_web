@@ -1,0 +1,114 @@
+---
+// P1 프로젝트 상세: 원고 1편 = 페이지 1개 (visibility: public만 생성)
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { SITE, internalPath } from '../../../site.config.mjs';
+import {
+  CATEGORY_LABEL,
+  platformText,
+  visibleLinks,
+  relatedProjects,
+  projectPath,
+  projectJsonLd,
+} from '../../lib/projects.mjs';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', (e) => e.data.visibility === 'public');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const p = entry.data;
+const { Content } = await render(entry);
+const all = (await getCollection('projects')).map((e) => e.data);
+const related = relatedProjects(all, p.slug);
+const links = visibleLinks(p);
+const platforms = platformText(p);
+const releasedLabel = p.links.app_store ? 'App Store 첫 출시' : '첫 출시';
+
+const title = `${p.title} — ${CATEGORY_LABEL[p.category]} 프로젝트 기록 | ${SITE.displayName}`;
+const home = internalPath('');
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '전체 프로젝트', item: `${SITE.origin}${home}` },
+    { '@type': 'ListItem', position: 2, name: p.title, item: `${SITE.origin}${internalPath(projectPath(p.slug))}` },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={p.summary}
+  path={projectPath(p.slug)}
+  jsonLd={[projectJsonLd(p), breadcrumb]}
+  updatedAt={p.updated_at}
+  ogType="article"
+>
+  <div class="site-container">
+    <a class="back-link" href={home}><span aria-hidden="true">‹</span> 전체 프로젝트로 돌아가기</a>
+
+    <article>
+      <header class="detail-header">
+        <div class="detail-badges">
+          <StatusBadge status={p.status} />
+          <span class="meta-text">{CATEGORY_LABEL[p.category]}</span>
+        </div>
+        <h1>{p.title}</h1>
+        <dl class="detail-meta-grid">
+          {platforms && (
+            <div class="detail-meta-pair">
+              <dt>플랫폼</dt>
+              <dd>{platforms}</dd>
+            </div>
+          )}
+          {p.released_at && (
+            <div class="detail-meta-pair">
+              <dt>{releasedLabel}</dt>
+              <dd class="mono">{p.released_at}</dd>
+            </div>
+          )}
+          <div class="detail-meta-pair">
+            <dt>문서 기준일</dt>
+            <dd class="mono">{p.updated_at}</dd>
+          </div>
+        </dl>
+        {links.length > 0 && (
+          <div class="ext-links">
+            {links.map((l) => (
+              <a class={`btn ${l.primary ? 'btn-primary' : 'btn-secondary'}`} href={l.href} target="_blank" rel="noopener">
+                {l.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <p class="lead-summary">{p.summary}</p>
+
+      <div class="article-body">
+        <Content />
+      </div>
+    </article>
+
+    {related.length > 0 && (
+      <section class="related-section" aria-labelledby="related-title">
+        <h2 id="related-title">다른 프로젝트</h2>
+        <ul class="related-grid">
+          {related.map((r) => (
+            <li>
+              <a class="related-card" href={internalPath(projectPath(r.slug))}>
+                <strong>{r.title}</strong>
+                <span>{r.tagline}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <p class="page-checked">이 페이지 확인일: {p.links_checked_at}</p>
+  </div>
+</BaseLayout>

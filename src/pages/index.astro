@@ -1,0 +1,106 @@
+---
+// P0 홈: 소개 + 현황 요약(원고에서 계산) + 출시/개발 중 목록 + FAQ
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE } from '../../site.config.mjs';
+import { groupByStatus, inventory, homeJsonLd, CATEGORY_LABEL } from '../lib/projects.mjs';
+
+const items = (await getCollection('projects')).map((e) => e.data);
+const { launched, inDevelopment } = groupByStatus(items);
+const inv = inventory(items);
+
+const title = `${SITE.displayName} 프로젝트 포트폴리오 — Flutter 앱·웹 1인 개발 기록`;
+const description =
+  'Flutter 모바일 앱과 정적 웹 서비스를 기획부터 구현, 스토어 출시까지 1인으로 진행한 프로젝트 기록입니다. 출시한 앱·게임·웹과 개발 중인 앱의 작업 범위, 기술적 판단, 기술 스택을 정리했습니다.';
+
+const nameList = (list: any[]) => list.map((p) => `${p.title}(${CATEGORY_LABEL[p.category]})`).join(', ');
+const faq = [
+  {
+    q: '어떤 서비스를 만들었나요?',
+    a:
+      `출시한 프로젝트는 ${nameList(launched)}입니다.` +
+      (inDevelopment.length ? ` 개발 중인 프로젝트는 ${nameList(inDevelopment)}입니다.` : '') +
+      ' 모두 기획부터 구현, 스토어 등록까지 1인으로 진행했습니다.',
+  },
+  {
+    q: '주로 사용하는 기술 스택은 무엇인가요?',
+    a: '모바일 앱은 Flutter(Dart)로 만들고, 실시간 기능과 계정이 필요한 서비스에는 NestJS·MySQL·Socket.IO API 서버를 둡니다. 게임은 Three.js 웹 게임을 Flutter WebView로 감쌌고, 웹은 Astro 5와 Cloudflare Workers로 만들었습니다.',
+  },
+  {
+    q: '서버와 데이터 구조는 어떻게 설계하나요?',
+    a: '실시간 공유와 계정이 꼭 필요한 Strike Log에만 API 서버를 두었습니다. 게임 랭킹·클라우드 세이브는 Firebase 관리형 서비스를 쓰고, 타이머·가계부 앱은 계정과 서버 없이 기기 로컬 저장소(SharedPreferences, SQLite)에 데이터를 둡니다. 웹은 페이지를 정적으로 생성하고 계산 API만 Cloudflare Workers에서 처리합니다.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<BaseLayout title={title} description={description} path="" jsonLd={[homeJsonLd(items, { description }), faqLd]} updatedAt={inv.asOf}>
+  <div class="site-container">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">직접 기획하고 출시한 앱과 웹 프로젝트</h1>
+      <p class="hero-lead">
+        Flutter 모바일 앱과 정적 웹 서비스를 기획부터 설계, 구현, 스토어 출시까지 1인으로 진행합니다. 프로젝트마다 맡은 범위와 기술적으로 고민한 점, 실제 스토어 링크를 함께 정리했습니다.
+      </p>
+      <dl class="inventory-strip" aria-label="프로젝트 현황">
+        {inv.asOf && (
+          <div class="inventory-item">
+            <dt>기준일</dt>
+            <dd>{inv.asOf}</dd>
+          </div>
+        )}
+        <div class="inventory-item">
+          <dt>출시</dt>
+          <dd>{inv.launched}건</dd>
+        </div>
+        {inv.inDevelopment > 0 && (
+          <div class="inventory-item">
+            <dt>개발 중</dt>
+            <dd>{inv.inDevelopment}건</dd>
+          </div>
+        )}
+      </dl>
+    </section>
+
+    <section class="content-section" id="launched" aria-labelledby="launched-title">
+      <div class="section-head">
+        <h2 id="launched-title">출시한 프로젝트</h2>
+        <span class="section-count">{launched.length}건</span>
+      </div>
+      <ul class="project-list">
+        {launched.map((p) => <ProjectCard project={p} />)}
+      </ul>
+    </section>
+
+    {inDevelopment.length > 0 && (
+      <section class="content-section" id="in-development" aria-labelledby="dev-title">
+        <div class="section-head">
+          <h2 id="dev-title">개발 중인 프로젝트</h2>
+          <span class="section-count">{inDevelopment.length}건</span>
+        </div>
+        <ul class="project-list">
+          {inDevelopment.map((p) => <ProjectCard project={p} />)}
+        </ul>
+      </section>
+    )}
+
+    <section class="content-section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <dl class="faq-list">
+        {faq.map((f) => (
+          <div class="faq-item">
+            <dt>{f.q}</dt>
+            <dd>{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

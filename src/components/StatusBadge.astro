@@ -1,0 +1,7 @@
+---
+import { STATUS_LABEL } from '../lib/projects.mjs';
+interface Props { status: 'launched' | 'in_development' }
+const { status } = Astro.props;
+const cls = status === 'launched' ? 'status-badge--launched' : 'status-badge--dev';
+---
+<span class={`status-badge ${cls}`}><span class="status-dot" aria-hidden="true"></span>{STATUS_LABEL[status]}</span>

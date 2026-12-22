@@ -1,0 +1,20 @@
+---
+// P2 404: 원인과 복귀 경로 안내. 색인하지 않음(sitemap에도 없음).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, internalPath } from '../../site.config.mjs';
+
+const title = `페이지를 찾을 수 없습니다 (404) | ${SITE.displayName} 프로젝트 포트폴리오`;
+const description =
+  '요청한 주소의 페이지가 없습니다. 주소가 바뀌었거나 공개 목록에 없는 페이지입니다. 전체 프로젝트 목록에서 출시한 프로젝트와 개발 중인 프로젝트를 확인해 보세요.';
+---
+
+<BaseLayout title={title} description={description} path="404.html" noindex>
+  <div class="site-container">
+    <section class="not-found-box" aria-labelledby="nf-title">
+      <p class="not-found-code">404</p>
+      <h1 id="nf-title">요청한 페이지를 찾을 수 없습니다</h1>
+      <p>주소가 바뀌었거나 공개 목록에 없는 페이지입니다. 전체 프로젝트 목록에서 출시작과 개발 중인 작업을 확인해 보세요.</p>
+      <a class="btn btn-primary" href={internalPath('')}>전체 프로젝트 보기</a>
+    </section>
+  </div>
+</BaseLayout>

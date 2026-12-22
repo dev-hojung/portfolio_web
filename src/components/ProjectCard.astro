@@ -1,0 +1,28 @@
+---
+// 홈 프로젝트 명세 행 (모바일: 카드, 768px+: 메타 열 + 본문 열). 스토어 링크는 넣지 않는다(상세에서만).
+import StatusBadge from './StatusBadge.astro';
+import { CATEGORY_LABEL, platformText, projectPath } from '../lib/projects.mjs';
+import { internalPath } from '../../site.config.mjs';
+
+interface Props { project: any }
+const { project: p } = Astro.props;
+const href = internalPath(projectPath(p.slug));
+const platforms = platformText(p);
+---
+<li class={`project-item${p.status === 'in_development' ? ' project-item--dev' : ''}`}>
+  <div class="project-meta-col">
+    <StatusBadge status={p.status} />
+    <span class="meta-text">{CATEGORY_LABEL[p.category]}</span>
+    {platforms && <span class="meta-text">{platforms}</span>}
+  </div>
+  <div class="project-main">
+    <h3 class="project-title"><a href={href}>{p.title}</a></h3>
+    <p class="project-tagline">{p.tagline}</p>
+    <div class="project-bottom">
+      <ul class="stack-list" aria-label="핵심 기술">
+        {p.stack.slice(0, 3).map((s: string) => <li class="stack-chip">{s}</li>)}
+      </ul>
+      <span class="detail-cue" aria-hidden="true">프로젝트 기록 보기</span>
+    </div>
+  </div>
+</li>
